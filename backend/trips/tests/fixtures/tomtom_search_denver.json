@@ -1,0 +1,10 @@
+{
+  "summary": {"query": "denver", "queryType": "NON_NEAR", "numResults": 2},
+  "results": [
+    {"type": "Geography", "address": {"freeformAddress": "Denver, CO", "countryCode": "US"},
+     "position": {"lat": 39.74001, "lon": -104.99202}},
+    {"type": "POI", "poi": {"name": "Denver International Airport"},
+     "address": {"freeformAddress": "8500 Peña Blvd, Denver, CO 80249"},
+     "position": {"lat": 39.84948, "lon": -104.67378}}
+  ]
+}
