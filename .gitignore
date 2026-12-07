@@ -1,0 +1,13 @@
+.env
+.env.local
+backend/.env
+backend/.venv/
+__pycache__/
+*.pyc
+db.sqlite3
+frontend/node_modules/
+frontend/dist/
+.claude/settings.local.json
+CLAUDE.local.md
+.DS_Store
+SETUP.md
