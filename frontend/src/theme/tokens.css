@@ -1,0 +1,92 @@
+/* RouteCast design tokens. Risk-level colours are installed at runtime from
+   src/lib/levels.ts so the map and the styles share one source. */
+
+:root {
+  --asphalt: #1f262b;
+  --concrete: #f1f2f0;
+  --shoulder: #d5d9db;
+  --paper: #ffffff;
+  --interstate: #1f4e99;
+  --interstate-tint: #e6edf7;
+  --muted-ink: #5b6670;
+  --warning-bar: #cfa508;
+
+  --font: 'Overpass', system-ui, sans-serif;
+  --text-xs: 13px;
+  --text-sm: 15px;
+  --text-md: 18px;
+  --text-lg: 23px;
+  --text-xl: 29px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --panel-width: 400px;
+  --focus: 0 0 0 2px var(--paper), 0 0 0 4px var(--interstate);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--font);
+  font-size: var(--text-sm);
+  line-height: 22px;
+  color: var(--asphalt);
+  background: var(--concrete);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+  }
+}
