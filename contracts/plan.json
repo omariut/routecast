@@ -1,0 +1,131 @@
+{
+  "status": "ok",
+  "recommended_route_id": "A",
+  "least_bad_route_id": null,
+  "reason": "Lower average risk (0.0) than Route B (0.1).",
+  "bounds": [
+    [
+      -105.01781,
+      38.84825
+    ],
+    [
+      -94.5784,
+      41.13956
+    ]
+  ],
+  "notices": [
+    {
+      "code": "demo_weather",
+      "severity": "info",
+      "route_id": null,
+      "message": "Demo weather: generated sample data, not a real forecast."
+    },
+    {
+      "code": "fewer_routes",
+      "severity": "info",
+      "route_id": null,
+      "message": "Only 2 distinct routes were found for this trip."
+    },
+    {
+      "code": "continuous_driving",
+      "severity": "info",
+      "route_id": "A",
+      "message": "Driving time exceeds 11 hours. Arrival times assume continuous driving with no rest stops."
+    }
+  ],
+  "routes": [
+    {
+      "id": "A",
+      "rank": 1,
+      "summary": {
+        "distance_miles": 603.29,
+        "duration_seconds": 29145,
+        "arrival_at": "2026-12-07T22:05:45Z",
+        "miles_by_level": {
+          "LOW": 603.29,
+          "MODERATE": 0.0,
+          "HIGH": 0.0,
+          "SEVERE": 0.0,
+          "NO_TRAVEL": 0.0
+        },
+        "unknown_miles": 0.0,
+        "average_risk": 0.0,
+        "worst_checkpoint_index": 0,
+        "worst_reason": "Low: gusts 9.5 mph, rain 0 in/h, snow 0.32 in/h"
+      },
+      "checkpoints": [
+        {
+          "index": 0,
+          "position": [
+            -104.99027,
+            39.7392
+          ],
+          "mile": 0.0,
+          "eta": "2026-12-07T14:00:00Z",
+          "wind_sustained_mph": 6.5,
+          "wind_gust_mph": 9.5,
+          "wind_mph": 9.5,
+          "rain_in_per_hr": 0.0,
+          "snow_in_per_hr": 0.32,
+          "level": "LOW",
+          "driver": null,
+          "reason": "Low: gusts 9.5 mph, rain 0 in/h, snow 0.32 in/h"
+        },
+        {
+          "index": 1,
+          "position": [
+            -104.15088,
+            39.69372
+          ],
+          "mile": 50.0,
+          "eta": "2026-12-07T14:45:37Z",
+          "wind_sustained_mph": 7.2,
+          "wind_gust_mph": 10.6,
+          "wind_mph": 10.6,
+          "rain_in_per_hr": 0.0,
+          "snow_in_per_hr": 0.31,
+          "level": "LOW",
+          "driver": null,
+          "reason": "Low: gusts 10.6 mph, rain 0 in/h, snow 0.31 in/h"
+        }
+      ],
+      "segments": [
+        {
+          "checkpoint_index": 0,
+          "from_mile": 0.0,
+          "to_mile": 25.0,
+          "miles": 25.0,
+          "level": "LOW",
+          "geometry": [
+            [
+              -104.99027,
+              39.7392
+            ],
+            [
+              -104.99652,
+              39.73794
+            ],
+            [
+              -105.00157,
+              39.74017
+            ]
+          ]
+        }
+      ],
+      "truck_positions": [
+        [
+          -104.99027,
+          39.7392
+        ],
+        [
+          -103.95506,
+          39.48554
+        ]
+      ],
+      "truck_miles": [
+        0.0,
+        68.27
+      ]
+    }
+  ]
+}

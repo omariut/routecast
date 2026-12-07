@@ -1,0 +1,27 @@
+{
+  "status": "ok",
+  "cell_size_degrees": 0.5,
+  "points": [
+    [
+      -101.0,
+      38.5
+    ],
+    [
+      -100.5,
+      38.5
+    ],
+    [
+      -100.0,
+      38.5
+    ],
+    [
+      -99.5,
+      38.5
+    ]
+  ],
+  "levels_by_hour": [
+    "0000",
+    "0000"
+  ],
+  "notice": "Demo weather: generated sample data, not a real forecast."
+}
