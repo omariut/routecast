@@ -1,0 +1,100 @@
+.app {
+  display: grid;
+  grid-template-columns: var(--panel-width) 1fr;
+  height: 100%;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-5) var(--space-5) var(--space-6);
+  overflow-y: auto;
+  background: var(--concrete);
+  border-right: 1px solid var(--shoulder);
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+
+.wordmark {
+  font-size: var(--text-xl);
+  line-height: 32px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.tagline {
+  font-size: var(--text-xs);
+  color: var(--muted-ink);
+}
+
+.intro {
+  font-size: var(--text-md);
+  line-height: 26px;
+  margin-bottom: var(--space-4);
+}
+
+.formSection {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.error {
+  padding: var(--space-3);
+  border-left: 4px solid var(--level-severe);
+  background: var(--paper);
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+}
+
+.skeletons {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.skeleton {
+  height: 128px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(90deg, var(--paper) 0%, var(--concrete) 50%, var(--paper) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.mapArea {
+  position: relative;
+  min-height: 0;
+}
+
+@media (max-width: 899px) {
+  .app {
+    grid-template-columns: 1fr;
+    grid-template-rows: 55vh auto;
+    height: auto;
+    min-height: 100%;
+  }
+
+  .mapArea {
+    order: -1;
+    height: 55vh;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+
+  .panel {
+    border-right: 0;
+    border-top: 1px solid var(--shoulder);
+    overflow: visible;
+    padding: var(--space-4);
+  }
+}
