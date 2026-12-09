@@ -1,13 +1,15 @@
 """Building routes and choosing route options (SPEC 2)."""
 
+import math
 from collections import defaultdict
 from collections.abc import Sequence
 
 from . import thresholds as t
-from .geometry import cumulative_miles, haversine_miles, resample
+from .geometry import EARTH_RADIUS_MILES, cumulative_miles, haversine_miles, resample
 from .types import LatLng, Route
 
-_BUCKET_DEGREES = 0.01  # about 0.7 mile; neighbours cover the 0.5 mile proximity
+_BUCKET_DEGREES = 0.01  # index cell size; lookups widen with latitude (see _reach)
+_MILES_PER_DEGREE = math.pi / 180 * EARTH_RADIUS_MILES
 
 
 def build_route(
@@ -46,12 +48,20 @@ def _index(route: Route) -> dict[tuple[int, int], list[LatLng]]:
     return index
 
 
+def _reach(cell_miles: float) -> int:
+    """Neighbouring cells to search so every point within the proximity is found."""
+    return math.ceil(t.DUPLICATE_PROXIMITY_MILES / cell_miles)
+
+
 def _near(p: LatLng, index: dict[tuple[int, int], list[LatLng]]) -> bool:
     bi, bj = _bucket(p)
+    lat_cell_miles = _BUCKET_DEGREES * _MILES_PER_DEGREE
+    lng_cell_miles = lat_cell_miles * max(math.cos(math.radians(p.lat)), 1e-6)
+    lat_reach, lng_reach = _reach(lat_cell_miles), _reach(lng_cell_miles)
     return any(
         haversine_miles(p, q) <= t.DUPLICATE_PROXIMITY_MILES
-        for di in (-1, 0, 1)
-        for dj in (-1, 0, 1)
+        for di in range(-lat_reach, lat_reach + 1)
+        for dj in range(-lng_reach, lng_reach + 1)
         for q in index.get((bi + di, bj + dj), ())
     )
 

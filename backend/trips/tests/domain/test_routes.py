@@ -56,3 +56,11 @@ def test_build_route_adds_end_marks_and_drops_non_monotone_ones():
     assert route.time_marks[-1] == (1.0, 100.0)
     seconds = [s for _, s in route.time_marks]
     assert seconds == sorted(seconds)
+
+
+def test_road_just_under_half_a_mile_east_is_a_near_duplicate_at_high_latitude():
+    # At 47 degrees N one longitude index cell is narrower than 0.5 mile; these two
+    # roads are 0.48 mile apart and sit two cells apart in the index.
+    kept = line(-99.9951, lat0=47.0, length_deg=1.0)
+    candidate = line(-99.984913, lat0=47.0, length_deg=1.0)
+    assert is_near_duplicate(candidate, kept)
