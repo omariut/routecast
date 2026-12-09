@@ -78,8 +78,20 @@ Decisions, deviations and open questions go here, newest first, with the milesto
     independently.
   - A forecast cached just before midnight GMT can leave the newly added hours
     Unknown for up to 60 minutes.
-- **Still to do.** Push to GitHub and deploy, both on request. Also capture
-  the screenshots listed under milestones 5-6 and record the demo.
+- **Deployed (2026-12-09).**
+  - Frontend: https://routecast.duckdns.org (Vercel).
+  - Backend: https://routecast-api.duckdns.org (VPS, nginx with a certbot
+    certificate).
+  - Live check through the public URL: Denver to Kansas City, 42,000 lb,
+    50-mile interval, real weather. Two routes with the fewer-routes notice,
+    real wind values (gust 24.4 mph at mile 150), heatmap of 130 points over
+    49 hours, no demo notice.
+  - The same trip was planned in the browser UI: routes, checkpoints,
+    recommendation, heatmap and slider all appear.
+- **Not yet verified:** that throttling identifies visitors individually
+  through the Vercel and nginx proxies (`API_NUM_PROXIES=2`).
+- **Still to do.** Capture the screenshots listed under milestones 5-6 and
+  record the demo.
 
 ### Milestones 5-6 (frontend): evidence and notes
 
