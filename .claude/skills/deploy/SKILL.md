@@ -9,10 +9,14 @@ Hosting layout (docs/ARCHITECTURE.md, "Configuration and delivery"):
 | Part | Host | Address |
 |---|---|---|
 | Frontend | Vercel, project root `frontend/` | https://routecast.duckdns.org |
-| Backend | VPS, `deploy/docker-compose.yml` (Django + gunicorn behind Caddy) | https://routecast-api.duckdns.org |
+| Backend | VPS `165.99.219.164` (`ssh root@…`), `/opt/routecast`, Docker on `127.0.0.1:8095` behind the host's nginx | https://routecast-api.duckdns.org |
 
 Vercel rewrites `/api/*` to the backend (`frontend/vercel.json`), so the
 browser only ever calls the frontend address.
+
+The VPS also hosts other applications. Their nginx sites, containers and
+certificates are not part of RouteCast: never stop, restart, edit or remove
+them. Use `nginx -t && systemctl reload nginx`, never a restart.
 
 Never deploy without being asked. Never print, log or commit `deploy/.env`
 or any key.
@@ -20,20 +24,25 @@ or any key.
 ## One-time setup
 
 1. DuckDNS (duckdns.org):
-   - `routecast-api` → the VPS's public IP.
+   - `routecast-api` → the VPS IP.
    - `routecast` → Vercel's IP, `76.76.21.21`.
 2. VPS:
-   - Install Docker with the Compose plugin.
-   - Open ports 80 and 443 (TCP) and 443 (UDP).
-   - Clone the repository.
-   - `cp deploy/.env.example deploy/.env` and fill it in: the TomTom key, a
-     new `DJANGO_SECRET_KEY`, and `WEATHER_SOURCE=open_meteo`.
+   - `git clone git@github.com:omariut/routecast.git /opt/routecast`
+   - Create `/opt/routecast/deploy/.env` from `deploy/.env.example`, mode 600.
+     Fill in the TomTom key, a new `DJANGO_SECRET_KEY` and
+     `WEATHER_SOURCE=open_meteo`.
+   - Install the nginx site:
+     ```bash
+     cp deploy/nginx/routecast-api.duckdns.org.conf /etc/nginx/sites-enabled/
+     nginx -t && systemctl reload nginx
+     ```
+   - Get the certificate:
+     `certbot --nginx -d routecast-api.duckdns.org --non-interactive --agree-tos --register-unsafely-without-email`.
+     Certbot adds the 443 block to the site file and renews it automatically.
 3. Vercel:
-   - Import the GitHub repository and set Root Directory to `frontend`.
-     `vercel.json` sets the framework, build command and output.
-   - Add the domain `routecast.duckdns.org` under Settings → Domains.
-   - If Vercel asks to verify the domain with a TXT record, set it through
-     DuckDNS's TXT update URL.
+   - Create a project from `frontend/` (framework Vite; `vercel.json` sets the
+     build and output).
+   - Add the domain `routecast.duckdns.org`.
    - No environment variables are needed: the frontend holds no keys.
 
 ## Deploy
@@ -41,16 +50,16 @@ or any key.
 Backend, on the VPS:
 
 ```bash
-cd routecast && git pull
+cd /opt/routecast && git pull
 cd deploy && docker compose up -d --build
 docker compose logs --tail=50 backend
 ```
 
-The image creates the cache table on start. Caddy obtains the HTTPS
-certificate on first start, which needs DNS already pointing at the VPS.
+The image creates the cache table on start. The SQLite cache is kept in the
+`backend-data` volume.
 
-Frontend: push to `main`, and Vercel builds and publishes it. To publish by
-hand, run `vercel --prod` from `frontend/`.
+Frontend: run `vercel deploy --prod` from `frontend/`. If the project is
+connected to the GitHub repository, a push to `main` also publishes it.
 
 ## Confirm the live site
 
@@ -63,9 +72,6 @@ hand, run `vercel --prod` from `frontend/`.
    - routes, checkpoints and the heatmap appear;
    - there is no "Demo weather" notice;
    - checkpoint details show real wind, rain and snow values.
-4. `docker compose logs backend` shows the requests. Throttling is per
-   visitor: with `API_NUM_PROXIES=2` the visitor address comes from
-   `X-Forwarded-For`.
 
 ## Notes
 

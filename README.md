@@ -124,7 +124,7 @@ oxlint, Vitest).
 ## Hosting
 
 The frontend is hosted on Vercel and the backend on a VPS (Docker, gunicorn,
-Caddy). Vercel forwards `/api/*` to the backend, so the browser talks to one
+nginx). Vercel forwards `/api/*` to the backend, so the browser talks to one
 origin and provider keys stay on the server. Configuration is in
 `frontend/vercel.json` and `deploy/`; the steps are in
 `.claude/skills/deploy/SKILL.md`.

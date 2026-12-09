@@ -52,8 +52,10 @@ Decisions, deviations and open questions go here, newest first, with the milesto
   - Denver to Kansas City at 25 miles: 98 KB.
   - Calculations use the full geometry.
 - **Hosting.** The frontend is on Vercel (`routecast.duckdns.org`) and the
-  backend on a VPS with Docker, gunicorn and Caddy
-  (`routecast-api.duckdns.org`). Vercel rewrites `/api/*`, so the browser
+  backend on a VPS with Docker and gunicorn behind the host's nginx
+  (`routecast-api.duckdns.org`). Caddy was planned, but the VPS's nginx
+  already serves other sites on ports 80 and 443, so the backend uses an
+  nginx site file and a certbot certificate, as those sites do. Vercel rewrites `/api/*`, so the browser
   stays on one origin. ARCHITECTURE "Configuration and delivery" is updated.
   - Added: `gunicorn`, `backend/Dockerfile`, `deploy/` and
     `frontend/vercel.json`.

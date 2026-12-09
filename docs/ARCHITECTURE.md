@@ -43,7 +43,7 @@ before bending the structure.
 | Styling | CSS modules plus CSS variables | No build-time framework; level colours defined once as tokens |
 | Dates and numbers | `Intl` formatters | No date library needed |
 | Frontend quality | `tsc -b` (strict), oxlint, Prettier, Vitest for `lib/` and the contract | Types are the main safety net; unit tests only where there is logic |
-| Delivery | Frontend on Vercel; Django on a VPS (Docker, gunicorn, Caddy for HTTPS). Vercel rewrites `/api/*` to the backend | Same origin for the browser, so no CORS; provider keys never leave the backend |
+| Delivery | Frontend on Vercel; Django on a VPS (Docker, gunicorn, behind the host's nginx for HTTPS). Vercel rewrites `/api/*` to the backend | Same origin for the browser, so no CORS; provider keys never leave the backend |
 
 Use the latest stable release of each at build time and pin exact versions in
 `requirements.txt` and `package-lock.json`.
@@ -56,7 +56,7 @@ Use the latest stable release of each at build time and pin exact versions in
 ├── docs/                 ARCHITECTURE.md, MILESTONES.md, BUILD_LOG.md
 ├── contracts/            sample API responses shared by backend and frontend tests
 ├── scripts/              check.sh, preflight.sh
-├── deploy/               docker-compose.yml, Caddyfile, .env.example (backend host)
+├── deploy/               docker-compose.yml, nginx/ site file, .env.example (backend host)
 ├── backend/
 │   ├── manage.py  requirements.txt  pyproject.toml  .env.example  Dockerfile
 │   ├── config/           settings.py, urls.py, wsgi.py
@@ -424,8 +424,10 @@ OpenFreeMap style's own OpenFreeMap and OpenStreetMap credits.
     browser calls one origin and needs no CORS or backend address.
   - Backend: `deploy/docker-compose.yml` on a VPS. The `backend/Dockerfile`
     image runs gunicorn and creates the cache table on start; SQLite lives in
-    a volume. Caddy terminates HTTPS and obtains the certificate.
-  - Requests reach Django through two proxies (Vercel, then Caddy), hence
+    a volume. The container listens on `127.0.0.1:8095` only. The host's nginx
+    (`deploy/nginx/`) terminates HTTPS with a certbot certificate, so the VPS
+    can keep serving its other sites on the same ports.
+  - Requests reach Django through two proxies (Vercel, then nginx), hence
     `API_NUM_PROXIES=2`.
   - Hostnames: frontend `routecast.duckdns.org` (Vercel), backend
     `routecast-api.duckdns.org` (VPS).
