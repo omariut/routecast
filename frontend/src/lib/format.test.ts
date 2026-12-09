@@ -20,6 +20,8 @@ describe('format', () => {
   it('rounds miles to whole numbers with a unit', () => {
     expect(formatMiles(603.4)).toBe('603 mi')
     expect(formatMiles(1234.6)).toBe('1,235 mi')
+    expect(formatMiles(0.15)).toBe('<1 mi')
+    expect(formatMiles(0)).toBe('0 mi')
   })
 
   it('never shows a missing value as zero', () => {

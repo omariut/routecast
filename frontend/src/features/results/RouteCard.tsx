@@ -26,7 +26,7 @@ export function RouteCard({
   onSelectCheckpoint,
 }: Props) {
   const s = route.summary
-  const levels = LEVELS.filter((level) => s.miles_by_level[level] >= 0.5)
+  const levels = LEVELS.filter((level) => s.miles_by_level[level] > 0)
   return (
     <article className={styles.card} data-selected={selected} aria-label={`Route ${route.id}`}>
       <button
@@ -69,7 +69,7 @@ export function RouteCard({
             {LEVEL_LABEL[level]} {formatMiles(s.miles_by_level[level])}
           </li>
         ))}
-        {s.unknown_miles >= 0.5 && (
+        {s.unknown_miles > 0 && (
           <li>
             <span className={styles.swatch} data-unknown style={{ background: levelColor(null) }} />
             Unknown {formatMiles(s.unknown_miles)}
@@ -80,7 +80,7 @@ export function RouteCard({
       {s.average_risk !== null && (
         <p className={styles.meta}>Average risk {s.average_risk.toFixed(1)} of 4</p>
       )}
-      {s.unknown_miles >= 0.5 && (
+      {s.unknown_miles > 0 && (
         <p className={styles.cardWarning}>
           Weather is unknown for {formatMiles(s.unknown_miles)} of this route.
         </p>

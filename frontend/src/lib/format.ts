@@ -1,6 +1,7 @@
 // Display formatting only. All values arrive computed from the backend.
 
 export function formatMiles(miles: number): string {
+  if (miles > 0 && miles < 0.5) return '<1 mi'
   return `${Math.round(miles).toLocaleString('en-US')} mi`
 }
 
