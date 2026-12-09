@@ -39,10 +39,12 @@ or any key.
    - Get the certificate:
      `certbot --nginx -d routecast-api.duckdns.org --non-interactive --agree-tos --register-unsafely-without-email`.
      Certbot adds the 443 block to the site file and renews it automatically.
-3. Vercel:
-   - Create a project from `frontend/` (framework Vite; `vercel.json` sets the
-     build and output).
-   - Add the domain `routecast.duckdns.org`.
+3. Vercel (project `routecast`, linked at the repository root in `.vercel/`):
+   - Root Directory is `frontend` (`vercel project update routecast
+     --root-directory frontend`). The build also reads `contracts/`, so
+     deploy from the repository root; `.vercelignore` uploads only
+     `frontend/` and `contracts/`.
+   - Domain: `vercel domains add routecast.duckdns.org routecast`.
    - No environment variables are needed: the frontend holds no keys.
 
 ## Deploy
@@ -58,8 +60,7 @@ docker compose logs --tail=50 backend
 The image creates the cache table on start. The SQLite cache is kept in the
 `backend-data` volume.
 
-Frontend: run `vercel deploy --prod` from `frontend/`. If the project is
-connected to the GitHub repository, a push to `main` also publishes it.
+Frontend, from the repository root: `npx vercel deploy --prod --yes`.
 
 ## Confirm the live site
 

@@ -2,6 +2,8 @@
 # host's nginx terminates HTTPS and proxies to it (deploy/nginx/). Run from
 # this folder:
 #   docker compose up -d --build
+name: routecast
+
 services:
   backend:
     build: ../backend

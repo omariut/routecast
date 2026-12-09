@@ -11,3 +11,4 @@ frontend/dist/
 CLAUDE.local.md
 .DS_Store
 SETUP.md
+.vercel/

@@ -1,0 +1,7 @@
+# Vercel builds the frontend only; it needs frontend/ and the shared contracts/.
+/*
+!/frontend
+!/contracts
+/frontend/node_modules
+/frontend/dist
+/frontend/.vercel
