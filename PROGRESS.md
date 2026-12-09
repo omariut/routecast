@@ -8,18 +8,76 @@ Updated by `/next-milestone`. The first unchecked item is the next one to build.
 - [x] 4. Trip endpoint and API contract
 - [x] 5. Map, route cards and production build
 - [x] 6. Heatmap and slider
-- [ ] 7. Finish
+- [x] 7. Finish
 
 ## Notes
 
 Decisions, deviations and open questions go here, newest first, with the milestone number.
 
-### Planned improvements
+### Milestone 7 (finish): evidence and notes
 
-- **Simplify drawn route geometry (milestone 7).** Segment geometry is sent
-  at full TomTom resolution, which can make the plan response several MB on
-  long trips. Simplify it on the backend for presentation only; calculations
-  keep the full geometry.
+- **Live trip on real weather** through the production stack (gunicorn,
+  `DJANGO_DEBUG=false`, `WEATHER_SOURCE=open_meteo`).
+  - Trip: Denver to Kansas City, 42,000 lb, 25-mile interval, 2026-12-09.
+  - Result: three routes, every checkpoint with sustained wind, gust, rain and
+    snow (all Low on a calm night), no unknown miles.
+  - Heatmap: 136 points at 0.5°, 49 hours, no demo notice.
+  - Route C (39% slower) came from TomTom's default request, which SPEC 2
+    never drops.
+- **Production refuses demo weather:** `DJANGO_DEBUG=false` with
+  `WEATHER_SOURCE=demo` raises `ImproperlyConfigured`.
+- **Open-Meteo re-checked live (2026-12-08).**
+  - Units and the explicit window are unchanged.
+  - New: an `end_hour` past the 16-day forecast range rejects the whole request
+    (HTTP 400) instead of returning nulls. The provider now caps the window at
+    23:00 GMT on today + 15 days. Later hours have no row and are UNKNOWN,
+    which is SPEC 5's rule; without the cap they would have failed every
+    checkpoint.
+  - The recorded forecast fixture (2026-12-07) is a live response.
+- **Weather quota, measured and settled.** Free tier: 600 locations per minute,
+  10,000 per day. Counts are locations per trip, plan plus heatmap:
+
+  | Trip | 50 mi | 25 mi | 10 mi |
+  |---|---|---|---|
+  | Denver to Kansas City | 157 | 183 | 255 |
+  | Los Angeles to New York | 375 | 555 | 1,085 |
+
+  - Decision: keep the SPEC rules and document the limit in the README. A
+    coast-to-coast trip at 10 miles exceeds the per-minute limit on its own
+    and shows Unknown with the "limit reached" warning.
+  - Heatmap spacing on long trips is accepted (1.0° for Los Angeles to New York).
+- **Drawn geometry simplified** for presentation only (Douglas-Peucker,
+  `DRAWN_GEOMETRY_TOLERANCE_MILES = 0.005`, about 8 m).
+  - Los Angeles to New York plan: about 2.7 MB to about 0.46 MB.
+  - Denver to Kansas City at 25 miles: 98 KB.
+  - Calculations use the full geometry.
+- **Hosting.** The frontend is on Vercel (`routecast.duckdns.org`) and the
+  backend on a VPS with Docker, gunicorn and Caddy
+  (`routecast-api.duckdns.org`). Vercel rewrites `/api/*`, so the browser
+  stays on one origin. ARCHITECTURE "Configuration and delivery" is updated.
+  - Added: `gunicorn`, `backend/Dockerfile`, `deploy/` and
+    `frontend/vercel.json`.
+  - `API_NUM_PROXIES` lets the throttle read the visitor through both proxies.
+  - Steps are in `.claude/skills/deploy/SKILL.md`. Not deployed.
+  - The Docker image was not built locally (no Docker daemon on the
+    development machine); the same commands were run under gunicorn directly.
+- **Spec review fixes.**
+  - The near-duplicate check now widens its index lookup with latitude, so
+    points up to 0.5 mile east or west are found north of about 44°N. A test
+    at 47°N failed before the fix.
+  - Route cards show any unknown or level miles; values under 0.5 mile read
+    "<1 mi". SPEC 8's warning was hidden below 0.5 mile.
+- **Fresh copy run from the README alone:** backend installed and tested,
+  frontend built, and Django served the app. Place search needs the TomTom
+  key, which the README lists as required.
+- **Known and accepted.**
+  - The form limits (80,000 lb, intervals) and the slider maximum (48) are
+    repeated in the frontend for input controls. The backend validates
+    independently.
+  - A forecast cached just before midnight GMT can leave the newly added hours
+    Unknown for up to 60 minutes.
+- **Still to do.** Push to GitHub and deploy, both on request. Also capture
+  the screenshots listed under milestones 5-6 and record the demo.
 
 ### Milestones 5-6 (frontend): evidence and notes
 
@@ -91,11 +149,8 @@ Choices made where SPEC.md was silent (confirm or change):
 
 ### Open items
 
-- **Weather quota (milestone 7).** Measure locations per trip on real weather.
-  If needed, snap checkpoints to a coarser weather grid.
-- **Heatmap spacing on long trips: accepted as is.** At the zoom where a long
-  trip fits on screen, the large cells look small. Revisit only if the
-  heatmap looks blocky in milestone 6 or 7 testing.
+- **Weather quota:** settled in milestone 7 (documented limit, no rule change).
+- **Heatmap spacing on long trips:** accepted.
 - **Confirm the four details** at the end of the first round of decisions below.
 
 ### Before milestone 1: third round of decisions

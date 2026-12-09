@@ -34,6 +34,7 @@ frontend from a single process.
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Layers, folder layout, API contract |
 | [docs/MILESTONES.md](docs/MILESTONES.md) | Build order and acceptance checks |
 | [PROGRESS.md](PROGRESS.md) | Current status and decisions |
+| [docs/DEMO.md](docs/DEMO.md) | Product demo script |
 
 ## Reading the results
 
@@ -81,7 +82,54 @@ Production settings require `DJANGO_SECRET_KEY`, `ALLOWED_HOSTS` and
 Checks: `bash scripts/check.sh` (backend tests, ruff, frontend type check,
 oxlint, Vitest).
 
-## Status
+## Assumptions
 
-Under construction. See [PROGRESS.md](PROGRESS.md). The full list of
-assumptions and future work will be added with the first release.
+- Wind is rated on the higher of sustained wind and gusts (`WIND_BASIS`).
+  Both values are shown.
+- Risk bands are as in [SPEC.md](SPEC.md) section 6. Loads over 30,000 lb in
+  45-55 mph wind are No Travel; loads over 40,000 lb in 35-45 mph wind are Severe.
+- No Travel miles rank ahead of the four route preferences (Severe miles,
+  High miles, average risk, travel time).
+- Average risk is rounded to one decimal, so travel time can break near ties.
+- Each checkpoint speaks for the road nearest to it, so mile totals and the
+  recommendation can change with the sampling interval.
+- Unknown weather is never treated as Low.
+- Driving is continuous. Routes with more than 11 hours of driving carry a notice.
+- A tare weight of 33,000 lb is added to the load for routing only. The risk
+  rules use the entered load.
+- When the router offers fewer than three routes, alternatives may come from
+  shortest-distance or no-motorway requests. Such a route is shown only if it
+  is at most 25% slower than the fastest.
+- Slider hour 0 is the departure time.
+- Departure is entered in the browser's time zone.
+
+## Limits
+
+- Weather comes from Open-Meteo's free tier: 600 locations per minute and
+  10,000 per day. A trip uses one location per 0.1° grid cell its checkpoints
+  touch, plus up to 250 heatmap points. Measured:
+
+  | Trip | 50 mi | 25 mi | 10 mi |
+  |---|---|---|---|
+  | Denver to Kansas City (2 routes, about 650 mi) | about 160 | about 185 | about 255 |
+  | Los Angeles to New York (3 routes, about 3,000 mi) | about 375 | about 555 | about 1,085 |
+
+  A request over the limit is not an error: weather is shown as Unknown with
+  a "Weather data limit reached" warning, and the heatmap reports itself
+  unavailable.
+- Forecasts reach 16 days ahead. Arrival hours beyond that are Unknown.
+- Place suggestions come from TomTom Search, or from Open-Meteo city-level
+  geocoding when the TomTom key has no Search access.
+
+## Hosting
+
+The frontend is hosted on Vercel and the backend on a VPS (Docker, gunicorn,
+Caddy). Vercel forwards `/api/*` to the backend, so the browser talks to one
+origin and provider keys stay on the server. Configuration is in
+`frontend/vercel.json` and `deploy/`; the steps are in
+`.claude/skills/deploy/SKILL.md`.
+
+## Future work
+
+- Mandatory rest stops (hours-of-service rules) in arrival times.
+- Street-address suggestions once the TomTom key has Search access.
