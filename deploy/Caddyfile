@@ -1,0 +1,13 @@
+{
+	# Requests arrive through the Vercel rewrite, which puts the visitor's address
+	# in X-Forwarded-For. Keep that header so per-client throttling sees the
+	# visitor; Django reads it with API_NUM_PROXIES.
+	servers {
+		trusted_proxies static 0.0.0.0/0 ::/0
+	}
+}
+
+routecast-api.duckdns.org {
+	encode gzip zstd
+	reverse_proxy backend:8000
+}

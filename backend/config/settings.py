@@ -92,6 +92,7 @@ TEMPLATES = [
 STATIC_URL = "/static/"
 WHITENOISE_ROOT = FRONTEND_DIST if FRONTEND_DIST.is_dir() else None
 
+NUM_PROXIES = os.environ.get("API_NUM_PROXIES", "").strip()
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [],
     "DEFAULT_PERMISSION_CLASSES": [],
@@ -101,6 +102,9 @@ REST_FRAMEWORK = {
     "EXCEPTION_HANDLER": "trips.api.errors.exception_handler",
     "DEFAULT_THROTTLE_CLASSES": ["rest_framework.throttling.AnonRateThrottle"],
     "DEFAULT_THROTTLE_RATES": {"anon": os.environ.get("API_THROTTLE_RATE", "120/hour")},
+    # Proxies in front of Django in production (Vercel rewrite, then Caddy), so the
+    # throttle identifies the visitor from X-Forwarded-For. Unset in development.
+    "NUM_PROXIES": int(NUM_PROXIES) if NUM_PROXIES else None,
 }
 
 USE_TZ = True

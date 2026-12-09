@@ -1,0 +1,29 @@
+# Backend on the VPS: Django (gunicorn) behind Caddy, which obtains and renews
+# the HTTPS certificate for the API hostname. Run from this folder:
+#   docker compose up -d --build
+services:
+  backend:
+    build: ../backend
+    env_file: .env
+    volumes:
+      - backend-data:/data
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  backend-data:
+  caddy-data:
+  caddy-config:

@@ -43,7 +43,7 @@ before bending the structure.
 | Styling | CSS modules plus CSS variables | No build-time framework; level colours defined once as tokens |
 | Dates and numbers | `Intl` formatters | No date library needed |
 | Frontend quality | `tsc -b` (strict), oxlint, Prettier, Vitest for `lib/` and the contract | Types are the main safety net; unit tests only where there is logic |
-| Delivery | Django serves the built frontend with WhiteNoise | One deployable, same origin, no CORS, provider keys never leave the server |
+| Delivery | Frontend on Vercel; Django on a VPS (Docker, gunicorn, Caddy for HTTPS). Vercel rewrites `/api/*` to the backend | Same origin for the browser, so no CORS; provider keys never leave the backend |
 
 Use the latest stable release of each at build time and pin exact versions in
 `requirements.txt` and `package-lock.json`.
@@ -56,8 +56,9 @@ Use the latest stable release of each at build time and pin exact versions in
 ├── docs/                 ARCHITECTURE.md, MILESTONES.md, BUILD_LOG.md
 ├── contracts/            sample API responses shared by backend and frontend tests
 ├── scripts/              check.sh, preflight.sh
+├── deploy/               docker-compose.yml, Caddyfile, .env.example (backend host)
 ├── backend/
-│   ├── manage.py  requirements.txt  pyproject.toml  .env.example
+│   ├── manage.py  requirements.txt  pyproject.toml  .env.example  Dockerfile
 │   ├── config/           settings.py, urls.py, wsgi.py
 │   └── trips/            the only Django app
 │       ├── domain/       pure rules and calculations
@@ -66,7 +67,7 @@ Use the latest stable release of each at build time and pin exact versions in
 │       ├── api/          HTTP layer
 │       └── tests/        mirrors the four folders above, plus fixtures/
 └── frontend/
-    ├── package.json  vite.config.ts  tsconfig.json  index.html
+    ├── package.json  vite.config.ts  vercel.json  tsconfig.json  index.html
     └── src/
         ├── api/          client, contract types, query hooks
         ├── features/     trip-form, results, map, slider
@@ -410,13 +411,26 @@ OpenFreeMap style's own OpenFreeMap and OpenStreetMap credits.
 
 - Settings come from environment variables read in `config/settings.py`:
   `TOMTOM_API_KEY`, `DJANGO_SECRET_KEY`, `DJANGO_DEBUG`, `ALLOWED_HOSTS`,
-  `WEATHER_SOURCE` (`demo` by default, `open_meteo` in production).
+  `WEATHER_SOURCE` (`demo` by default, `open_meteo` in production),
+  `SQLITE_PATH`, `API_THROTTLE_RATE`, and `API_NUM_PROXIES` (proxies in front
+  of Django, so the throttle reads the visitor from `X-Forwarded-For`).
   Settings refuse to start when `DJANGO_DEBUG` is false and `WEATHER_SOURCE`
   is `demo`, so a hosted build cannot serve demo weather.
 - `python manage.py createcachetable` runs once on setup and on each deploy.
 - Development: Vite dev server proxies `/api` to Django. No CORS setup.
-- Production: `npm run build`, Django serves `frontend/dist` through WhiteNoise.
-  One process, one URL.
+- Production:
+  - Frontend: Vercel builds `frontend/` (`npm run build`) and serves `dist`.
+    `frontend/vercel.json` rewrites `/api/*` to the backend host, so the
+    browser calls one origin and needs no CORS or backend address.
+  - Backend: `deploy/docker-compose.yml` on a VPS. The `backend/Dockerfile`
+    image runs gunicorn and creates the cache table on start; SQLite lives in
+    a volume. Caddy terminates HTTPS and obtains the certificate.
+  - Requests reach Django through two proxies (Vercel, then Caddy), hence
+    `API_NUM_PROXIES=2`.
+  - Hostnames: frontend `routecast.duckdns.org` (Vercel), backend
+    `routecast-api.duckdns.org` (VPS).
+- Local production check: after `npm run build`, Django also serves
+  `frontend/dist` through WhiteNoise, so one process runs the whole app.
 
 ## Deliberately left out
 
