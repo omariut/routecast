@@ -3,6 +3,8 @@
 from datetime import UTC, datetime
 from typing import Any
 
+from trips.domain import thresholds as t
+from trips.domain.geometry import simplify
 from trips.domain.notices import HEATMAP_UNAVAILABLE_MESSAGE
 from trips.domain.types import Heatmap, LatLng, Level, Place, RoutePlan, TripPlan
 
@@ -73,7 +75,9 @@ def _route(plan: RoutePlan, rank: int) -> dict[str, Any]:
                 "to_mile": _miles(seg.to_mile),
                 "miles": _miles(seg.miles),
                 "level": _level(seg.level),
-                "geometry": [_pos(p) for p in seg.geometry],
+                "geometry": [
+                    _pos(p) for p in simplify(seg.geometry, t.DRAWN_GEOMETRY_TOLERANCE_MILES)
+                ],
             }
             for seg in plan.segments
         ],

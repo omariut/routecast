@@ -83,6 +83,10 @@ HEATMAP_LATTICE_STEPS_DEGREES = (0.2, 0.5, 1.0, 2.0)
 HEATMAP_MAX_POINTS = 250
 CORRIDOR_SAMPLE_MILES = 5.0  # route thinning used for corridor distance checks
 
+# Presentation: drawn segment lines are simplified to this tolerance. Calculations
+# always use the full route geometry.
+DRAWN_GEOMETRY_TOLERANCE_MILES = 0.005
+
 # Caching (ARCHITECTURE).
 PLACE_CACHE_SECONDS = 24 * 60 * 60
 ROUTE_CACHE_SECONDS = 60 * 60

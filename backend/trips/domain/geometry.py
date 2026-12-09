@@ -86,3 +86,35 @@ def distance_to_line_miles(p: LatLng, line: Sequence[LatLng]) -> float:
         cx, cy = ax + f * dx, ay + f * dy
         best = min(best, math.hypot(px - cx, py - cy))
     return best
+
+
+def _offset_miles(p: LatLng, a: LatLng, b: LatLng) -> float:
+    """Distance from `p` to the straight segment a-b (local projection)."""
+    px, py = _to_local_xy(p, a.lat)
+    ax, ay = _to_local_xy(a, a.lat)
+    bx, by = _to_local_xy(b, a.lat)
+    dx, dy = bx - ax, by - ay
+    seg2 = dx * dx + dy * dy
+    f = 0.0 if seg2 == 0 else max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / seg2))
+    return math.hypot(px - (ax + f * dx), py - (ay + f * dy))
+
+
+def simplify(points: Sequence[LatLng], tolerance_miles: float) -> tuple[LatLng, ...]:
+    """Douglas-Peucker: drop points that lie within `tolerance_miles` of the simplified
+    line. Both ends are kept. For drawing only; calculations use the full line."""
+    if len(points) < 3:
+        return tuple(points)
+    keep = [False] * len(points)
+    keep[0] = keep[-1] = True
+    stack = [(0, len(points) - 1)]
+    while stack:
+        first, last = stack.pop()
+        best, index = 0.0, -1
+        for i in range(first + 1, last):
+            d = _offset_miles(points[i], points[first], points[last])
+            if d > best:
+                best, index = d, i
+        if index != -1 and best > tolerance_miles:
+            keep[index] = True
+            stack.extend(((first, index), (index, last)))
+    return tuple(p for p, k in zip(points, keep, strict=True) if k)
